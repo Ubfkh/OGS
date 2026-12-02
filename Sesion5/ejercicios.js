@@ -40,16 +40,35 @@ const URL_API = 'https://jsonplaceholder.typicode.com/posts';
 // ---------------------------------------------------------------------
 
 function cargarJson() {
-  // Tu código aquí
+  axios.get('data/contenido.json')
+    .then(respuesta => {
+      document.getElementById('json').innerHTML =
+        `<h3>${respuesta.data.titulo}</h3>
+         <p>${respuesta.data.mensaje}</p>`;
+    })
+    .catch(err => console.error(err));
 }
 
 function cargarXml() {
-  // Tu código aquí
+  axios.get('data/contenido.xml', { responseType: 'text' })
+    .then(respuesta => {
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(respuesta.data, 'text/xml');
+
+      const titulo = xml.querySelector('titulo').textContent;
+      const mensaje = xml.querySelector('mensaje').textContent;
+
+      document.getElementById('xml').innerHTML =
+        `<h3>${titulo}</h3><p>${mensaje}</p>`;
+    })
+    .catch(err => console.error(err));
 }
 
 // Pasos que me ahorro con axios:
-
-
+//No tengo que convertir la respuesta con .json().
+//No tengo que comprobar manualmente respuesta.ok.
+//Los datos JSON están directamente en respuesta.data.
+//El tratamiento de errores HTTP está integrado.
 
 // ---------------------------------------------------------------------
 // EJERCICIO 5.2 · Errores con axios
@@ -64,11 +83,16 @@ function cargarXml() {
 // ---------------------------------------------------------------------
 
 function probarErrores() {
-  // Tu código aquí
+  axios.get('data/noexiste.json')
+    .catch(err => {
+      document.getElementById('errores').textContent =
+        `Error: ${err.message}
+         Código de estado: ${err.response.status}`;
+    });
 }
 
-// a)
-// b)
+// a) No. Axios detecta automáticamente los errores HTTP, como el 404, y ejecuta el catch.
+// b) Porque si no hay conexión, el servidor no puede enviar ninguna respuesta. Por eso err.response es undefined.
 
 
 
@@ -87,24 +111,50 @@ function probarErrores() {
 // ---------------------------------------------------------------------
 
 function enviarConFetch(alumno) {
-  // Tu código aquí
+  return fetch(URL_API, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(alumno)
+  })
+    .then(respuesta => {
+      if (!respuesta.ok) {
+        throw new Error('Error al enviar el alumno');
+      }
+      return respuesta.json();
+    });
 }
 
 function enviarConAxios(alumno) {
-  // Tu código aquí
+  return axios.post(URL_API, alumno)
+    .then(respuesta => respuesta.data);
 }
 
 function botonFetch() {
-  // Tu código aquí
+  const alumno = leerFormulario();
+
+  enviarConFetch(alumno)
+    .then(creado => mostrarCreado(creado, 'fetch'))
+    .catch(err => {
+      document.getElementById('post').textContent = err.message;
+    });
 }
 
 function botonAxios() {
-  // Tu código aquí
+  const alumno = leerFormulario();
+
+  enviarConAxios(alumno)
+    .then(creado => mostrarCreado(creado, 'axios'))
+    .catch(err => {
+      document.getElementById('post').textContent = err.message;
+    });
 }
 
 // Status que devuelve y qué significa:
 
-
+//El servidor devuelve el código 201 (Created).
+//Significa que la petición POST se ha realizado correctamente y que se ha creado un nuevo recurso.
 
 // ---------------------------------------------------------------------
 // EJERCICIO 5.4 · Tabla comparativa
@@ -113,12 +163,14 @@ function botonAxios() {
 
 //                              | fetch                | axios
 // -----------------------------|----------------------|----------------------
-// ¿Hay que instalarlo?         |                      |
-// ¿Cuántos pasos para el JSON? |                      |
-// ¿Dónde están los datos?      |                      |
-// ¿Un 404 va al catch?         |                      |
-// ¿Cómo leo un TXT o un XML?   |                      |
-// ¿Cómo envío un objeto?       |                      |
-// ¿Cómo pongo un tiempo máximo?|                      |
+// ¿Hay que instalarlo?         |           No         |  Sí
+// ¿Cuántos pasos para el JSON? |            Dos       |  Uno
+// ¿Dónde están los datos?      |  respuesta.json      |  Respuesta.data
+// ¿Un 404 va al catch?         |   No                 |  Sí
+// ¿Cómo leo un TXT o un XML?   |      Con .text       |  Con { responseType: 'text}
+// ¿Cómo envío un objeto?       |        Con POST      |  Con axios.post
+// ¿Cómo pongo un tiempo máximo?| con AbortController  |  Con timeout
 //
 // Si tuvieras que elegir uno para un proyecto, ¿cuál y por qué?
+
+//Axios porque es más sencillo de utilizar, convierte automáticamente las respuestas JSON, gestiona los errores HTTP automáticamente

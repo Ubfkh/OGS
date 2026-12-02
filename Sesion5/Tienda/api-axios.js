@@ -15,3 +15,18 @@
 // =====================================================
 
 // Tu código aquí:
+
+const api = axios.create({
+    baseURL: "data",
+    timeout: 2000
+});
+
+async function obtenerProductos() {
+    const respuesta = await api.get("/productos.json");
+    return respuesta.data;
+}
+
+async function obtenerStock(id) {
+    const respuesta = await api.get(`/stock/${id}.json`);
+    return respuesta.data;
+}

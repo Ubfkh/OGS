@@ -28,3 +28,21 @@
 // =====================================================
 
 // Tu código aquí:
+
+async function pedirJson(url) {
+    const respuesta = await fetch(url);
+
+    if (!respuesta.ok) {
+        throw new Error(`Error HTTP: ${respuesta.status} ${respuesta.statusText}`);
+    }
+
+    return await respuesta.json();
+}
+
+function obtenerProductos() {
+    return pedirJson("data/productos.json");
+}
+
+function obtenerStock(id) {
+    return pedirJson(`data/stock/${id}.json`);
+}
