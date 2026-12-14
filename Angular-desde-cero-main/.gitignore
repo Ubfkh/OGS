@@ -1,0 +1,6 @@
+# IDE configuration
+.idea/
+*.iml
+soluciones/
+node_modules/
+.DS_Store
