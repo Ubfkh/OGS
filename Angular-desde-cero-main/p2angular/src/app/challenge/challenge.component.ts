@@ -1,7 +1,7 @@
-import {Component, signal} from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {Component, signal, computed} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Fighter } from '../models/fighter.model';
+import { FighterCardComponent } from './fighterCard/fighterCard.component';
 
 /**
  * Pantalla del Entregable 02: Arena de Escuadrones (Dragones vs Robots).
@@ -17,7 +17,7 @@ import { Fighter } from '../models/fighter.model';
 @Component({
   selector: 'app-challenge',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FighterCardComponent],
   templateUrl: './challenge.component.html',
   styleUrl: './challenge.component.css',
 })
@@ -70,5 +70,92 @@ export class ChallengeComponent {
     },
   ];
 
-  readonly fighters = signal<Fighter[]>(this.initialFighters);
+  readonly fighters = signal<Fighter[]>(this.initialFighters.map(f => ({ ...f })));
+
+  //vida de dragones y robots
+
+  readonly dragonHealth = computed(() =>
+    this.fighters()
+      .filter(f => f.faction === 'dragon')
+      .reduce((sum, f) => sum + f.health, 0)
+  );
+
+  readonly robotHealth = computed(() =>
+    this.fighters()
+      .filter(f => f.faction === 'robot')
+      .reduce((sum, f) => sum + f.health, 0)
+  );
+
+  readonly allDefeated = computed(() =>
+    this.fighters().length > 0 &&
+    this.fighters().every(f => f.status === 'derrotado')
+  );
+
+  //muestra quién va ganando
+
+  readonly vaGanando = computed(() => {
+
+    if (this.dragonHealth() > this.robotHealth())
+      return 'Van ganando los dragones';
+
+    else if (this.dragonHealth() < this.robotHealth())
+      return 'Van ganando los robots';
+
+    else
+      return 'Van empatados';
+  });
+
+  //actualizar la vida tras un ataque
+
+  atacar(id: number): void {
+    this.fighters.update(current =>
+      current.map(f => {
+        if (f.id !== id)
+          return f;
+
+        const newHealth = Math.max(0, f.health - 15);
+
+        return {
+          ...f,
+          health: newHealth,
+          status: newHealth === 0 ? 'derrotado' : 'herido',
+        };
+      })
+    );
+  }
+
+  //curar
+
+  curar(id: number): void {
+    this.fighters.update(current =>
+      current.map(f => {
+        if (f.id !== id)
+          return f;
+
+        const newHealth = Math.min(f.maxHealth, f.health + 10);
+
+        return {
+          ...f,
+          health: newHealth,
+          status: newHealth === f.maxHealth ? 'listo' : 'herido',
+        };
+      })
+    );
+  }
+
+  //Retirar
+
+  retirar(id: number): void {
+    this.fighters.update(current =>
+      current.filter(f => f.id !== id)
+    );
+  }
+
+  //Reiniciar batalla
+
+  reiniciar(): void {
+    this.fighters.set(
+      this.initialFighters.map(f => ({ ...f }))
+    );
+  }
 }

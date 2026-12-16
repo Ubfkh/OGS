@@ -1,0 +1,57 @@
+
+<div class="fighter-card"
+     [class.defeated]="fighter.status === 'derrotado'">
+
+  <div class="fighter-header">
+
+    <h3>
+      {{ fighter.faction === 'dragon' ? '🐉' : '🤖' }}
+      {{ fighter.name }}
+    </h3>
+
+    <span class="status"
+          [class.ready]="fighter.status === 'listo'"
+          [class.wounded]="fighter.status === 'herido'"
+          [class.dead]="fighter.status === 'derrotado'">
+
+      {{ fighter.status | uppercase }}
+
+    </span>
+
+  </div>
+
+  <p>⚔️ Poder de ataque: {{ fighter | factionPower }}</p>
+
+  <p>
+    ❤️ Vida: {{ fighter.health / fighter.maxHealth | percent }}
+  </p>
+
+  <div class="health-bar">
+    <div class="health-fill"
+         [style.width.%]="(fighter.health / fighter.maxHealth) * 100">
+    </div>
+  </div>
+
+  <div class="fighter-buttons">
+
+    <button (click)="ataque()"
+            [disabled]="fighter.health === 0">
+      ⚔️ Atacar
+    </button>
+
+    <button (click)="curacion()"
+            [disabled]="fighter.health === fighter.maxHealth">
+      💚 Curar
+    </button>
+
+    <button (click)="retirada()">
+      🗑️ Retirar
+    </button>
+
+  </div>
+
+  <div *ngIf="fighter.status === 'derrotado'" class="defeated-message">
+    💀 DERROTADO
+  </div>
+
+</div>
